@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUIZ MAROMBA - Teste seu Nível!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Básico para o Estilo Maromba */
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        #quiz-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff0000; /* Vermelho de academia */
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        p {
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        /* Área de Perguntas */
+        #question-area {
+            text-align: left;
+        }
+
+        #question-text {
+            font-size: 1.4em;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .option {
+            background-color: #eee;
+            border: 2px solid #ddd;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .option:hover {
+            background-color: #e0e0e0;
+            border-color: #ccc;
+        }
+
+        /* Estilos para Seleção (JS adiciona estas classes) */
+        .selected {
+            background-color: #ffcccc;
+            border-color: #ff0000;
+            font-weight: bold;
+        }
+
+        /* Estilos de Botões */
+        button {
+            padding: 12px 25px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 5px;
+        }
+
+        #navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        #back-btn {
+            background-color: #ccc;
+            color: #333;
+        }
+        
+        #back-btn:hover:not(:disabled) {
+            background-color: #bbb;
+        }
+
+        #next-btn {
+            background-color: #ff0000;
+            color: white;
+            flex-grow: 1; /* Para o botão 'Próxima' ocupar mais espaço */
+        }
+
+        #next-btn:hover {
+            background-color: #cc0000;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Área de Resultados */
+        #result-area {
+            padding: 20px;
+            background-color: #f0fff0;
+            border: 3px solid #00aa00;
+            border-radius: 10px;
+        }
+
+        #result-title {
+            color: #00aa00;
+            font-size: 2em;
+            text-transform: uppercase;
+        }
+        
+        #result-score {
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+        #share-btn {
+            background-color: #1877f2; /* Cor de compartilhamento */
+            color: white;
+            margin-top: 20px;
+        }
+        
+        #share-btn:hover {
+            background-color: #105bbd;
+        }
+        
+        #restart-btn {
+            background-color: #333;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container">
+        <h1>QUIZ MAROMBA</h1>
+        <p>10 Perguntas para medir seu Nível de Marombagem.</p>
+        
+        <div id="question-area">
+            <h3 id="question-index"></h3>
+            <div id="question-text"></div>
+            <div id="options-container">
+                </div>
+            
+            <div id="navigation-buttons">
+                <button id="back-btn" disabled>← Voltar</button>
+                <button id="next-btn">Próxima Pergunta</button>
+            </div>
+        </div>
+
+        <div id="result-area" style="display: none;">
+            <h2>Seu Resultado no QUIZ MAROMBA:</h2>
+            <h3 id="result-title"></h3>
+            <p id="result-phrase"></p>
+            <p id="result-score"></p>
+            
+            <button id="share-btn">Compartilhar meu Resultado!</button>
+            <button id="restart-btn">Refazer o Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        // -----------------------------------------------------------
+        // 1. DADOS E PERGUNTAS
+        // -----------------------------------------------------------
+
+        const quizQuestions = [
+            {
+                question: "Quem é o 'Pai do Fisiculturismo Moderno' e criador do Mr. Olympia?",
+                options: ["Arnold Schwarzenegger", "Eugen Sandow", "Ronnie Coleman", "Joe Weider"],
+                answer: "Joe Weider"
+            },
+            {
+                question: "Quantos títulos de Mr. Olympia o lendário Ronnie Coleman conquistou?",
+                options: ["6", "7", "8", "10"],
+                answer: "8"
+            },
+            {
+                question: "Qual competição é considerada o ápice do fisiculturismo?",
+                options: ["Arnold Classic", "Mr. Universo", "Mr. Olympia", "Night of Champions"],
+                answer: "Mr. Olympia"
+            },
+            {
+                question: "O que significa o termo popular 'Drop Set' em uma rotina de treinamento?",
+                options: ["Diminuir o tempo de descanso entre as séries.", "Executar séries até a falha com a mesma carga.", "Diminuir a carga imediatamente após a falha para continuar as repetições.", "Fazer um exercício apenas com peso corporal."],
+                answer: "Diminuir a carga imediatamente após a falha para continuar as repetições."
+            },
+            {
+                question: "Qual é o principal músculo antagonista (oposto) do bíceps braquial no movimento de rosca direta?",
+                options: ["Peitoral Maior", "Deltóide Posterior", "Tríceps Braquial", "Grande Dorsal"],
+                answer: "Tríceps Braquial"
+            },
+            {
+                question: "Qual macronutriente é fundamental para a reparação e construção de novas fibras musculares (hipertrofia)?",
+                options: ["Carboidratos", "Lipídios (Gorduras)", "Proteínas", "Vitaminas"],
+                answer: "Proteínas"
+            },
+            {
+                question: "Qual o principal objetivo da fase de 'Cutting' no fisiculturismo?",
+                options: ["Ganho máximo de massa muscular (Bulking).", "Redução drástica do percentual de gordura corporal.", "Aumento da força máxima.", "Melhorar a mobilidade articular."],
+                answer: "Redução drástica do percentual de gordura corporal."
+            },
+            {
+                question: "Qual categoria da IFBB exige um físico mais estético, com linha de cintura fina e V-taper acentuado?",
+                options: ["Men’s Open Bodybuilding", "Classic Physique", "Fitness", "Wellness"],
+                answer: "Classic Physique"
+            },
+            {
+                question: "Em qual pose a largura dos ombros e o desenvolvimento do grande dorsal são avaliados nas categorias Open Bodybuilding e 212?",
+                options: ["Tríceps de Lado", "Duplo Bíceps de Frente", "Expansão de Dorsal de Frente", "Abdominais e Coxas"],
+                answer: "Expansão de Dorsal de Frente"
+            },
+            {
+                question: "O que é catabolismo no metabolismo muscular?",
+                options: ["O processo de construção de tecido muscular (anabolismo).", "O aumento da retenção hídrica.", "O processo de quebra de tecido muscular para obtenção de energia.", "A absorção de suplementos."],
+                answer: "O processo de quebra de tecido muscular para obtenção de energia."
+            }
+        ];
+
+        const totalQuestions = quizQuestions.length;
+        const userAnswers = new Array(totalQuestions).fill(null); // Armazena a resposta selecionada pelo usuário
+
+        // -----------------------------------------------------------
+        // 2. VARIÁVEIS DE ESTADO E DOM
+        // -----------------------------------------------------------
+        let currentQuestionIndex = 0;
+
+        const questionArea = document.getElementById('question-area');
+        const resultArea = document.getElementById('result-area');
+        const questionIndexElement = document.getElementById('question-index');
+        const questionTextElement = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const backBtn = document.getElementById('back-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const shareBtn = document.getElementById('share-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // -----------------------------------------------------------
+        // 3. FUNÇÕES PRINCIPAIS DO QUIZ
+        // -----------------------------------------------------------
+
+        function loadQuestion(index) {
+            // Garante que o índice é válido
+            if (index < 0 || index >= totalQuestions) return;
+
+            currentQuestionIndex = index;
+            const q = quizQuestions[index];
+
+            // Atualiza o texto da pergunta e o índice
+            questionIndexElement.textContent = `Pergunta ${index + 1} de ${totalQuestions}`;
+            questionTextElement.textContent = q.question;
+            optionsContainer.innerHTML = ''; // Limpa as opções anteriores
+
+            // Cria os botões de opção
+            q.options.forEach(option => {
+                const optionDiv = document.createElement('div');
+                optionDiv.classList.add('option');
+                optionDiv.textContent = option;
+                optionDiv.addEventListener('click', () => selectOption(optionDiv, option));
+
+                // Restaura a seleção do usuário se ele já tiver respondido
+                if (userAnswers[index] === option) {
+                    optionDiv.classList.add('selected');
+                }
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            // Atualiza o estado dos botões de navegação
+            updateNavigationButtons();
+        }
+
+        function selectOption(selectedDiv, selectedAnswer) {
+            // Remove a classe 'selected' de todas as opções
+            Array.from(optionsContainer.children).forEach(div => {
+                div.classList.remove('selected');
+            });
+
+            // Adiciona a classe 'selected' na opção clicada
+            selectedDiv.classList.add('selected');
+
+            // Salva a resposta do usuário
+            userAnswers[currentQuestionIndex] = selectedAnswer;
+
+            // Habilita o botão 'Próxima Pergunta'
+            nextBtn.disabled = false;
+        }
+
+        function updateNavigationButtons() {
+            // Botão Voltar
+            backBtn.disabled = currentQuestionIndex === 0;
+
+            // Botão Próximo/Finalizar
+            if (currentQuestionIndex === totalQuestions - 1) {
+                nextBtn.textContent = 'Finalizar Quiz';
+            } else {
+                nextBtn.textContent = 'Próxima Pergunta';
+            }
+
+            // Habilita/Desabilita o botão Próxima se a resposta foi dada
+            nextBtn.disabled = userAnswers[currentQuestionIndex] === null;
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < totalQuestions - 1) {
+                loadQuestion(currentQuestionIndex + 1);
+            } else {
+                showResults();
+            }
+        }
+
+        function backQuestion() {
+            if (currentQuestionIndex > 0) {
+                loadQuestion(currentQuestionIndex - 1);
+            }
+        }
+
+        function calculateScore() {
+            let score = 0;
+            quizQuestions.forEach((q, index) => {
+                if (userAnswers[index] === q.answer) {
+                    score++;
+                }
+            });
+            return score;
+        }
+
+        // -----------------------------------------------------------
+        // 4. RESULTADOS E COMPARTILHAMENTO
+        // -----------------------------------------------------------
+
+        function showResults() {
+            const score = calculateScore();
+            let resultTitle, resultPhrase;
+
+            // Lógica de avaliação
+            if (score <= 2) {
+                resultTitle = "FRANGO 🐔";
+                resultPhrase = "Parabéns! Pelo menos você sabe que o peito de frango existe. Observação: Seus músculos estão tão pequenos que cabem em uma camiseta P. Próximo treino: focar no básico e na leitura!";
+            } else if (score <= 5) {
+                resultTitle = "RATO DE ACADEMIA 🐭";
+                resultPhrase = "Boa! Você já está no caminho. Conhece o chão da academia, mas ainda tropeça no básico. Observação: Deixe de lado o celular e aprenda a diferença entre supino e supino inclinado. O shape vem!";
+            } else if (score <= 8) {
+                resultTitle = "MAROMBEIRO 💪";
+                resultPhrase = "Incrível! Você tem conhecimento sólido e vive o lifestyle. Sua dieta é regrada e você não pula o treino de perna. Observação: Seu físico já assusta no elevador. Agora é só manter a consistência e a marmita!";
+            } else { // 9 ou 10
+                resultTitle = "MR. OLYMPIA 👑";
+                resultPhrase = "MÁXIMO RESPEITO! Seu conhecimento é digno dos palcos de Las Vegas. Você é uma enciclopédia ambulante de fisiculturismo. Observação: Descanse! Você está em peak week mental. O cartão Pro é seu!";
+            }
+
+            // Atualiza a tela de resultados
+            document.getElementById('result-title').textContent = resultTitle;
+            document.getElementById('result-phrase').textContent = resultPhrase;
+            document.getElementById('result-score').textContent = `Você acertou ${score} de ${totalQuestions} perguntas!`;
+
+            // Alterna a visualização
+            questionArea.style.display = 'none';
+            resultArea.style.display = 'block';
+
+            // Configura o compartilhamento
+            setupShareButton(resultTitle, score);
+        }
+
+        function setupShareButton(title, score) {
+            const shareText = `Eu sou um(a) ${title} no #QUIZMAROMBA! Acertei ${score} de ${totalQuestions} perguntas sobre Fisiculturismo e Musculação. Teste seu nível: ${window.location.href}`;
+            
+            shareBtn.onclick = () => {
+                // Tenta usar a API Web Share (melhor para mobile)
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'QUIZ MAROMBA',
+                        text: shareText,
+                        url: window.location.href
+                    }).catch(error => console.error('Erro ao compartilhar', error));
+                } else {
+                    // Fallback para WhatsApp/Twitter/outros (abre em nova janela)
+                    const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
+                    window.open(whatsappUrl, '_blank');
+                }
+            };
+        }
+
+        function restartQuiz() {
+            // Reseta o estado
+            currentQuestionIndex = 0;
+            userAnswers.fill(null);
+            
+            // Alterna a visualização
+            resultArea.style.display = 'none';
+            questionArea.style.display = 'block';
+            
+            // Recarrega a primeira pergunta
+            loadQuestion(0);
+        }
+
+        // -----------------------------------------------------------
+        // 5. EVENT LISTENERS E INICIALIZAÇÃO
+        // -----------------------------------------------------------
+
+        nextBtn.addEventListener('click', nextQuestion);
+        backBtn.addEventListener('click', backQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Inicia o Quiz
+        loadQuestion(0);
+        
+    </script>
+</body>
+</html>
